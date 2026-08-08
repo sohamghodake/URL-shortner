@@ -28,4 +28,16 @@ func ShortenURL(c *fiber.Ctx) error {
 	//implement rate limiting
 
 	//check if the input is acutal URL
+
+	if !go.validator.IsURL(body.URL) {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid URL"})
+	}
+	//check for domain error
+
+	if !helpers.RemoveDomainError(body.URL){
+		return c.Status(fiber.StatusServiceUnavailable).JSON(fiber.Map{"error": "Infinite Loop prevented"})
+	}
+	//enforce https, ssl
+
+	body.URL = helpers.EnforceHTTPS(body.URL)
 }
